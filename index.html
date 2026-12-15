@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Avaa Zoterossa</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1.1rem/1.5 system-ui, sans-serif; display: grid; place-content: center; min-height: 90vh; margin: 0 1rem; text-align: center; }
+  a { display: inline-block; padding: .6rem 1.2rem; border: 2px solid; border-radius: .5rem; text-decoration: none; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p id="message">Tämä sivu vaatii JavaScriptin.</p>
+  <a id="open" hidden>Avaa Zoterossa</a>
+</main>
+<script>
+  // Only these two Zotero actions are allowed; anything else is rejected.
+  const ALLOWED = /^(?:select|open-pdf)\/(?:library|groups\/\d+)\/items\/[A-Z0-9]{8}(?:\?page=\d+)?$/;
+
+  function openFromHash() {
+    const path = location.hash.slice(1);
+    const message = document.getElementById("message");
+    const link = document.getElementById("open");
+    const valid = ALLOWED.test(path);
+
+    link.hidden = !valid;
+    if (!valid) {
+      link.removeAttribute("href");
+      message.textContent = "Linkki puuttuu tai on virheellinen.";
+      return;
+    }
+    link.href = "zotero://" + path;
+    message.textContent = "Avataan Zoteroa. Jos mitään ei tapahdu, käytä painiketta. Välilehden voi sulkea.";
+    location.href = link.href;
+  }
+
+  addEventListener("hashchange", openFromHash);
+  openFromHash();
+</script>
+</body>
+</html>
